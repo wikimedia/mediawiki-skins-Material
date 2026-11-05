@@ -12,7 +12,7 @@
 	"descriptionmsg": "material-desc",
 	"license-name": "GPL-3.0-or-later",
 	"requires": {
-		"MediaWiki": ">= 1.40.0"
+		"MediaWiki": ">= 1.46"
 	},
 	"type": "skin",
 	"ValidSkinNames": {
@@ -26,6 +26,16 @@
 					"skins.material.js"
 				],
 				"template": "MaterialTemplate",
+				"menus": [
+					"associated-pages",
+					"views",
+					"actions",
+					"variants",
+					"user-menu",
+					"notifications",
+					"user-interface-preferences",
+					"user-page"
+				],
 				"styles": [
 					"skins.material.base",
 					"skins.material.components"

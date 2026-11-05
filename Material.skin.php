@@ -16,6 +16,44 @@ use MediaWiki\Linker\Linker;
 
 // BaseTemplate class
 class MaterialTemplate extends BaseTemplate {
+
+	/**
+	 * Backwards compatibility method to get personal tools the "classic way" that doesn't trigger
+	 * deprecation warnings (T422975).
+	 *
+	 * @return array
+	 */
+	private function getPersonalToolsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		$personalTools = array_merge(
+			$cNav['user-interface-preferences'],
+			$cNav['user-page'],
+			$cNav['notifications'],
+			$cNav['user-menu']
+		);
+
+		return $this->getSkin()->getPersonalToolsForMakeListItem( $personalTools );
+	}
+
+	/**
+	 * Backwards compatibility method to get content actions the "classic way" that doesn't trigger
+	 * deprecation warnings (T423303).
+	 *
+	 * @return array
+	 */
+	private function getContentActionsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		$contentActions = [];
+		$menus = $this->getSkin()->getOptions()['menus'];
+		$contentActionMenus = array_diff( $menus, [
+			'user-menu', 'notifications', 'user-interface-preferences', 'user-page'
+		] );
+		foreach ( $contentActionMenus as $key ) {
+			$contentActions = array_merge( $contentActions, $cNav[$key] );
+		}
+		return $contentActions;
+	}
+
 	public function execute() {
 		global $wgVersion;
 		?>
@@ -76,7 +114,7 @@ class MaterialTemplate extends BaseTemplate {
 				</span>
 				<ul>
 					<?php
-						foreach ( $this->getPersonalTools() as $key => $item ) {
+						foreach ( $this->getPersonalToolsClassic() as $key => $item ) {
 							echo $this->makeListItem( $key, $item );
 						}
 					?>
@@ -139,10 +177,8 @@ class MaterialTemplate extends BaseTemplate {
 					<?php } ?>
 					<ul class="content-tabs">
 						<?php
-							foreach ( $this->data['content_navigation'] as $category => $tabs ) {
-								foreach ( $tabs as $key => $tab ) {
-									echo $this->makeListItem( $key, $tab );
-								}
+							foreach ( $this->getContentActionsClassic() as $key => $tab ) {
+								echo $this->makeListItem( $key, $tab );
 							}
 						?>
 					</ul>
